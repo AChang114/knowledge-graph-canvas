@@ -365,7 +365,7 @@ body.kg-is-dragging .kg-node:hover .kg-node__fill.has-shadow {   filter: var(--k
 .kg-crop__loading {   margin: 0; padding: 60px 0; text-align: center; color: #ddd; font-size: 12px; }
 
 /* 语音输入：编辑正文时停在屏幕下方中间 */
-.kg-voice-dock {   position: fixed; left: 50%; bottom: 34px; z-index: 88; display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translateX(-50%); animation: kg-rise-in var(--kg-dur-3) var(--kg-ease-spring) both; }
+.kg-voice-dock {   position: fixed; left: 50%; bottom: 34px; z-index: 88; display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translateX(-50%); animation: kg-fade-in var(--kg-dur-2) var(--kg-ease-out) both; }
 .kg-voice-note {   max-width: 340px; padding: 4px 10px; border: 1px solid var(--kg-border); border-radius: 999px; background: var(--kg-surface-solid); color: var(--kg-text-secondary); font-size: 11.5px; box-shadow: var(--kg-shadow-sm); }
 .kg-voice-btn {   display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: var(--kg-accent); color: #fff; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--kg-accent) 42%, transparent); transition: transform var(--kg-dur-1) var(--kg-ease-spring), box-shadow var(--kg-dur-2) var(--kg-ease-out); }
 .kg-voice-btn:hover {   transform: translateY(-1px) scale(1.05); }
