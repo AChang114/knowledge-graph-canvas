@@ -25,6 +25,11 @@ import { ChatSettings } from '../chat/ChatSettings'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useThemeStore } from '../../store/themeStore'
 import { useDampedScroll } from '../../hooks/useDampedScroll'
+import {
+  ensureMicPermission,
+  listMicDevices,
+  type MicDevice,
+} from '../../core/audioMeter'
 
 type Tab = 'appearance' | 'ai' | 'shortcuts' | 'data' | 'about'
 
@@ -60,6 +65,9 @@ export function SettingsPage() {
   const storageDirName = useSettingsStore((s) => s.storageDirName)
   const autoBackup = useSettingsStore((s) => s.autoBackup)
   const speechLang = useSettingsStore((s) => s.speechLang)
+  const micDeviceId = useSettingsStore((s) => s.micDeviceId)
+  const [micDevices, setMicDevices] = useState<MicDevice[]>([])
+  const [micGranted, setMicGranted] = useState(false)
   const update = useSettingsStore((s) => s.update)
   const reset = useSettingsStore((s) => s.reset)
   const theme = useThemeStore((s) => s.theme)
@@ -73,6 +81,25 @@ export function SettingsPage() {
   const shortcuts = useSettingsStore((s) => s.shortcuts)
   const contentRef = useRef<HTMLDivElement>(null)
   useDampedScroll(contentRef, open)
+
+  const refreshMicDevices = async () => {
+    const granted = await ensureMicPermission()
+    setMicGranted(granted)
+    setMicDevices(await listMicDevices())
+  }
+
+  useEffect(() => {
+    if (!open || tab !== 'appearance') return
+    let cancelled = false
+    listMicDevices()
+      .then((devices) => {
+        if (!cancelled) setMicDevices(devices)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [open, tab])
 
   // 录制新按键：下一个按下的组合键即写回绑定，Esc 取消
   useEffect(() => {
@@ -363,6 +390,32 @@ export function SettingsPage() {
                       <option value="zh-CN">中文（普通话）</option>
                       <option value="en-US">English</option>
                     </select>
+                  </div>
+                  <div className="kg-settings__row">
+                    <div>
+                      <strong>输入设备</strong>
+                      <small>
+                        波形按这个设备显示；浏览器内置语音识别仍使用系统默认麦克风
+                        {micGranted ? '（已授权）' : ''}
+                      </small>
+                    </div>
+                    <div className="kg-settings__actions">
+                      <select
+                        className="kg-select"
+                        value={micDeviceId}
+                        onChange={(e) => update({ micDeviceId: e.target.value })}
+                      >
+                        <option value="">系统默认</option>
+                        {micDevices.map((device) => (
+                          <option key={device.id} value={device.id}>
+                            {device.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button type="button" className="kg-btn" onClick={() => void refreshMicDevices()}>
+                        刷新设备
+                      </button>
+                    </div>
                   </div>
                 </section>
               </>

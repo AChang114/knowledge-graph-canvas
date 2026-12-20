@@ -1,8 +1,9 @@
 ﻿import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createPortal } from 'react-dom'
-import { Copy, ImagePlus, Loader2, Mic, Pencil, Scissors, Sparkles, Trash2 } from 'lucide-react'
+import { Copy, ImagePlus, Loader2, Mic, Pencil, Scissors, Sparkles, Square, Trash2 } from 'lucide-react'
 import { startSpeech } from '../../core/speech'
+import { startMicMeter, type MicMeter } from '../../core/audioMeter'
 import { useSettingsStore } from '../../store/settingsStore'
 import { TRANSFORM_OPTIONS } from '../../core/ai/transform'
 import {
@@ -101,7 +102,9 @@ export const NodeView = memo(function NodeView({ node }: Props) {
   const [boxNote, setBoxNote] = useState('')
   const [listening, setListening] = useState(false)
   const [voiceNote, setVoiceNote] = useState('')
+  const [bands, setBands] = useState<number[]>([])
   const speechRef = useRef<{ stop: () => void } | null>(null)
+  const meterRef = useRef<MicMeter | null>(null)
   const aiJob = useEditorStore((s) =>
     s.aiTransform && s.aiTransform.nodeId === node.id ? s.aiTransform : null,
   )
@@ -712,12 +715,20 @@ export const NodeView = memo(function NodeView({ node }: Props) {
     setBoxMenu(null)
   }
 
+  /** 停止录音 + 波形 */
+  const stopVoice = () => {
+    speechRef.current?.stop()
+    speechRef.current = null
+    meterRef.current?.stop()
+    meterRef.current = null
+    setListening(false)
+    setBands([])
+  }
+
   /** 语音输入：用浏览器内置识别，边说边把文字插到光标处 */
   const toggleVoice = () => {
     if (listening) {
-      speechRef.current?.stop()
-      speechRef.current = null
-      setListening(false)
+      stopVoice()
       return
     }
     const root = editorRef.current
@@ -745,12 +756,10 @@ export const NodeView = memo(function NodeView({ node }: Props) {
       onInterim: (text) => setVoiceNote(text),
       onError: (message) => {
         setVoiceNote(message)
-        setListening(false)
-        speechRef.current = null
+        stopVoice()
       },
       onEnd: () => {
-        setListening(false)
-        speechRef.current = null
+        stopVoice()
       },
     })
     if (!handle) {
@@ -759,17 +768,28 @@ export const NodeView = memo(function NodeView({ node }: Props) {
     }
     speechRef.current = handle
     setListening(true)
+    // 波形用设置里选的设备；拿不到就保持静态条
+    const deviceId = useSettingsStore.getState().micDeviceId
+    void startMicMeter(deviceId, setBands)
+      .then((meter) => {
+        if (!meter) return
+        if (!speechRef.current) {
+          meter.stop()
+          return
+        }
+        meterRef.current = meter
+      })
+      .catch(() => setBands([]))
   }
 
   // 退出编辑或卸载时停止录音
   useEffect(() => {
     if (editing) return
-    speechRef.current?.stop()
-    speechRef.current = null
-    setListening(false)
+    stopVoice()
     setVoiceNote('')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing])
-  useEffect(() => () => speechRef.current?.stop(), [])
+  useEffect(() => () => stopVoice(), [])
 
   // 长按图片拖动：把图片搬到正文里任意位置（仍然独占一段）
   useEffect(() => {
@@ -1176,17 +1196,29 @@ export const NodeView = memo(function NodeView({ node }: Props) {
 
       {editing &&
         createPortal(
-          <div className="kg-voice-dock">
+          <div className={cx('kg-voice-dock', listening && 'is-listening')}>
             {voiceNote && <span className="kg-voice-note">{voiceNote}</span>}
+            <div className="kg-voice-wave" aria-hidden="true">
+              {Array.from({ length: 7 }).map((_, index) => (
+                <span
+                  key={index}
+                  style={{ height: `${5 + Math.round((bands[index] ?? 0) * 30)}px` }}
+                />
+              ))}
+            </div>
             <button
               type="button"
               className={cx('kg-voice-btn', listening && 'is-listening')}
               title={listening ? '停止语音输入' : '语音输入（中文 / English）'}
-              aria-label="语音输入"
+              aria-label={listening ? '停止语音输入' : '语音输入'}
+              aria-pressed={listening}
               onClick={toggleVoice}
             >
-              <Mic size={24} />
+              {listening ? <Square size={18} fill="currentColor" /> : <Mic size={24} />}
             </button>
+            <span className="kg-voice-label">
+              {listening ? '正在听… 点击结束' : '点击说话'}
+            </span>
           </div>,
           document.body,
         )}

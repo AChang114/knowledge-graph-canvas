@@ -24,6 +24,8 @@ export interface AppSettings {
   shortcuts: ShortcutMap
   /** 语音输入语言：中文 / 英文 */
   speechLang: 'zh-CN' | 'en-US'
+  /** 波形使用的麦克风设备 id；空字符串 = 系统默认 */
+  micDeviceId: string
 }
 
 const STORAGE_KEY = 'kg-app-settings'
@@ -38,6 +40,7 @@ const DEFAULTS: AppSettings = {
   autoBackup: false,
   shortcuts: { ...DEFAULT_SHORTCUTS },
   speechLang: 'zh-CN',
+  micDeviceId: '',
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -76,6 +79,7 @@ function load(): AppSettings {
         return acc
       }, {} as ShortcutMap),
       speechLang: saved.speechLang === 'en-US' ? 'en-US' : 'zh-CN',
+      micDeviceId: typeof saved.micDeviceId === 'string' ? saved.micDeviceId : '',
     }
   } catch {
     return { ...DEFAULTS, shortcuts: { ...DEFAULT_SHORTCUTS } }
@@ -108,6 +112,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
           autoBackup: next.autoBackup,
           shortcuts: next.shortcuts,
           speechLang: next.speechLang,
+          micDeviceId: next.micDeviceId,
         } satisfies AppSettings),
       )
       return patch

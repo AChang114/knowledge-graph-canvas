@@ -365,14 +365,20 @@ body.kg-is-dragging .kg-node:hover .kg-node__fill.has-shadow {   filter: var(--k
 .kg-crop__loading {   margin: 0; padding: 60px 0; text-align: center; color: #ddd; font-size: 12px; }
 
 /* 语音输入：编辑正文时停在屏幕下方中间 */
-.kg-voice-dock {   position: fixed; left: 50%; bottom: 34px; z-index: 88; display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translateX(-50%); animation: kg-fade-in var(--kg-dur-2) var(--kg-ease-out) both; }
+.kg-voice-dock {   position: fixed; left: 50%; bottom: 30px; z-index: 88; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); animation: kg-fade-in var(--kg-dur-2) var(--kg-ease-out) both; }
 .kg-voice-note {   max-width: 340px; padding: 4px 10px; border: 1px solid var(--kg-border); border-radius: 999px; background: var(--kg-surface-solid); color: var(--kg-text-secondary); font-size: 11.5px; box-shadow: var(--kg-shadow-sm); }
-.kg-voice-btn {   display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: var(--kg-accent); color: #fff; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--kg-accent) 42%, transparent); transition: transform var(--kg-dur-1) var(--kg-ease-spring), box-shadow var(--kg-dur-2) var(--kg-ease-out); }
+.kg-voice-wave {   display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 36px; opacity: 0.45; transition: opacity var(--kg-dur-2) var(--kg-ease-out); }
+.kg-voice-wave span {   width: 4px; min-height: 5px; border-radius: 999px; background: var(--kg-accent); transition: height 70ms linear, background var(--kg-dur-1) var(--kg-ease-out); }
+.kg-voice-dock.is-listening .kg-voice-wave {   opacity: 1; }
+.kg-voice-dock.is-listening .kg-voice-wave span {   background: var(--kg-tone-red); }
+.kg-voice-btn {   display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: var(--kg-accent); color: #fff; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--kg-accent) 42%, transparent); transition: transform var(--kg-dur-1) var(--kg-ease-spring), background var(--kg-dur-2) var(--kg-ease-out), box-shadow var(--kg-dur-2) var(--kg-ease-out); }
 .kg-voice-btn:hover {   transform: translateY(-1px) scale(1.05); }
-.kg-voice-btn.is-listening {   animation: kg-voice-pulse 1.4s var(--kg-ease-in-out) infinite; }
+.kg-voice-btn.is-listening {   background: var(--kg-tone-red); transform: scale(1.06); animation: kg-voice-pulse 1.4s var(--kg-ease-in-out) infinite; }
+.kg-voice-label {   font-size: 11px; color: var(--kg-text-tertiary); }
+.kg-voice-dock.is-listening .kg-voice-label {   color: var(--kg-tone-red); }
 @keyframes kg-voice-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--kg-accent) 45%, transparent); }
-  70% { box-shadow: 0 0 0 16px transparent; }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--kg-tone-red) 48%, transparent); }
+  70% { box-shadow: 0 0 0 18px transparent; }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 .kg-node__handle {   position: absolute; width: 10px; height: 10px; padding: 0; border: 1.5px solid var(--kg-accent); border-radius: 50%; background: var(--kg-surface-solid); cursor: crosshair; transition: opacity var(--kg-dur-1) var(--kg-ease-out),
