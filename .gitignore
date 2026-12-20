@@ -7,3 +7,9 @@ release/
 Thumbs.db
 .vscode/
 .idea/
+
+# 运行时数据（不纳入版本管理）
+.uploads/
+.screenshots/
+.kg-port
+.kg-instance.json
