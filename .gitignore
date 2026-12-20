@@ -8,7 +8,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# 运行时数据（不纳入版本管理）
+# 本机运行时数据
 .uploads/
 .screenshots/
 .kg-port
